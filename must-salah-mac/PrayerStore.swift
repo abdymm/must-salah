@@ -288,12 +288,19 @@ final class PrayerStore {
         }
     }
 
+    /// Smaller moves are ignored. A Mac's location drifts between readings, and near a minute boundary
+    /// that flipped times by a minute (Dzuhur 11:36/11:37 in east Bandung). 5 km is about 11 s of prayer time.
+    private static let minimumMove: CLLocationDistance = 5_000
+
     private func locationUpdated(_ loc: CLLocation) {
         guard settings.locationMode == .automatic else { return }
-        settings.latitude = loc.coordinate.latitude
-        settings.longitude = loc.coordinate.longitude
         locationStatus = nil
-        recalculate()
+        let saved = CLLocation(latitude: settings.latitude, longitude: settings.longitude)
+        if loc.distance(from: saved) >= Self.minimumMove {
+            settings.latitude = loc.coordinate.latitude
+            settings.longitude = loc.coordinate.longitude
+            recalculate()
+        }
         Task {
             if let name = await location.cityName(for: loc) {
                 settings.cityName = name

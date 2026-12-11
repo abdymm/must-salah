@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -5,6 +6,7 @@ struct SettingsView: View {
     @State private var cityQuery = ""
     #if DEBUG
     @AppStorage("debugSkySimulator") private var showsSkySimulator = true
+    @Environment(\.requestReview) private var requestReview
     #endif
 
     var body: some View {
@@ -162,8 +164,16 @@ struct SettingsView: View {
                         .disabled(!store.isSimulating)
                 }
 
-                Toggle(isOn: $showsSkySimulator) {
-                    Text(verbatim: "Show sky controls in the panel")
+                HStack {
+                    Toggle(isOn: $showsSkySimulator) {
+                        Text(verbatim: "Show sky controls in the panel")
+                    }
+                    Spacer()
+                    Button {
+                        requestReview()
+                    } label: {
+                        Text(verbatim: "Test rating prompt")
+                    }
                 }
 
                 Text("Shifts the app's clock; it keeps ticking from there. Not saved, resets on relaunch.")

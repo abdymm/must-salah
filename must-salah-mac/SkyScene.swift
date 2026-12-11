@@ -75,6 +75,8 @@ struct SkyScene: View {
     let moment: SkyMoment
     /// When the panel opened, in real time (not the store's simulated clock). Nil while closed.
     let openedAt: Date?
+    /// A prayer started within the last 30 minutes: the mosque lights up and glows.
+    let isPrayerActive: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
@@ -84,6 +86,7 @@ struct SkyScene: View {
             let elapsed = secondsSinceOpened(at: timeline.date)
             let painter = SkyPainter(
                 moment: moment,
+                isPrayerActive: isPrayerActive,
                 time: reduceMotion ? 0 : elapsed,
                 intro: reduceMotion ? 1 : Self.easeOut(elapsed / Self.introDuration)
             )
@@ -171,6 +174,7 @@ private extension Color {
 /// Draws one frame. Everything is a pure function of the moment, the time since opening, and the intro.
 private struct SkyPainter {
     let moment: SkyMoment
+    let isPrayerActive: Bool
     /// Seconds since the panel opened.
     let time: Double
     /// 0 → 1 while the sun or moon glides into place.
@@ -222,6 +226,17 @@ private struct SkyPainter {
             drawSun(in: &context, size: size, horizon: horizon, palette: palette)
         }
         drawClouds(in: &context, size: size, palette: palette)
+        if isPrayerActive {
+            // Breathes slowly, once every 4 seconds or so.
+            let breath = 0.5 + 0.5 * sin(time * 1.6)
+            drawGlow(
+                in: &context,
+                at: CGPoint(x: mosqueX, y: horizon - 22),
+                radius: 62 + 8 * breath,
+                color: Color(hex: 0xFFE3A0),
+                opacity: (0.55 + 0.25 * breath) * intro
+            )
+        }
         drawMosque(in: &context, centerX: mosqueX, base: horizon + 4, palette: palette)
         drawGround(in: &context, size: size, horizon: horizon, palette: palette)
         drawTextShade(in: &context, size: size)
@@ -360,7 +375,8 @@ private struct SkyPainter {
         }
         context.fill(mosque, with: .color(palette.ground))
 
-        guard palette.lights > 0 else { return }
+        let lights = isPrayerActive ? 1 : palette.lights
+        guard lights > 0 else { return }
         var windows = Path()
         for offset: CGFloat in [-20, 0, 20] {
             windows.addRoundedRect(
@@ -368,7 +384,7 @@ private struct SkyPainter {
                 cornerSize: CGSize(width: 2.5, height: 2.5)
             )
         }
-        context.fill(windows, with: .color(Color(hex: 0xFFD27A).opacity(palette.lights)))
+        context.fill(windows, with: .color(Color(hex: 0xFFD27A).opacity(lights)))
     }
 
     /// Onion dome: bulges past its base, then curves up to a point.

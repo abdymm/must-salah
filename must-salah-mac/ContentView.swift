@@ -1,9 +1,12 @@
 import AppKit
+import StoreKit
 import SwiftUI
 
 /// The dropdown panel shown when clicking the menu bar item.
 struct ContentView: View {
     @Environment(PrayerStore.self) private var store
+    @Environment(\.requestReview) private var requestReview
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Real time the panel opened, which starts the sky animation. Nil while closed, which pauses it.
     @State private var openedAt: Date?
     #if DEBUG
@@ -26,8 +29,10 @@ struct ContentView: View {
         .onAppear {
             openedAt = Date()
             store.stopAdhan()
+            ReviewPrompt.recordOpen()
             Task { await store.refreshNotificationStatus() }
         }
+        .task(id: openedAt) { await askForReviewIfDue() }
         .onDisappear {
             openedAt = nil
             store.showingSettings = false
@@ -35,6 +40,16 @@ struct ContentView: View {
             previewDate = nil
             #endif
         }
+    }
+
+    /// Waits until the panel has been open for a moment. Never near a prayer time or over Settings.
+    /// Closing the panel cancels it.
+    private func askForReviewIfDue() async {
+        guard openedAt != nil, ReviewPrompt.isDue else { return }
+        try? await Task.sleep(for: .seconds(3))
+        guard !Task.isCancelled, !store.showingSettings, case .idle? = store.state else { return }
+        ReviewPrompt.markAsked()
+        requestReview()
     }
 
     private var mainPanel: some View {
@@ -112,6 +127,9 @@ struct ContentView: View {
                 Text(headline)
                     .font(.title3.weight(.semibold))
                     .monospacedDigit()
+                    // Digits roll down instead of jumping.
+                    .contentTransition(reduceMotion ? .identity : .numericText(countsDown: true))
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: headline)
                 Spacer(minLength: 8)
                 Label(store.settings.cityName, systemImage: "location.fill")
                     .font(.caption)
@@ -142,7 +160,8 @@ struct ContentView: View {
         .background {
             SkyScene(
                 moment: skyMoment,
-                openedAt: openedAt
+                openedAt: openedAt,
+                isPrayerActive: store.state?.active != nil
             )
         }
         .clipShape(RoundedRectangle(cornerRadius: 10))

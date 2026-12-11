@@ -72,6 +72,7 @@ struct SkySimulator: View {
     private var scenes: [Scene] {
         guard let subuh = time(of: .subuh),
               let syuruk = time(of: .syuruk),
+              let dzuhur = time(of: .dzuhur),
               let ashar = time(of: .ashar),
               let maghrib = time(of: .maghrib),
               let isya = time(of: .isya)
@@ -82,6 +83,8 @@ struct SkySimulator: View {
             Scene(name: "Golden", date: between(ashar, maghrib, 0.6)),
             Scene(name: "Sunset", date: between(maghrib, isya, 0.2)),
             Scene(name: "Night", date: isya.addingTimeInterval(90 * 60)),
+            // Five minutes in, so the mosque glows but the adhan doesn't play.
+            Scene(name: "Prayer", date: dzuhur.addingTimeInterval(5 * 60)),
         ]
     }
 
