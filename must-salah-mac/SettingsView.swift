@@ -3,6 +3,9 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(PrayerStore.self) private var store
     @State private var cityQuery = ""
+    #if DEBUG
+    @AppStorage("debugSkySimulator") private var showsSkySimulator = true
+    #endif
 
     var body: some View {
         @Bindable var settings = store.settings
@@ -157,6 +160,10 @@ struct SettingsView: View {
                     Spacer()
                     Button("Reset") { store.resetSimulation() }
                         .disabled(!store.isSimulating)
+                }
+
+                Toggle(isOn: $showsSkySimulator) {
+                    Text(verbatim: "Show sky controls in the panel")
                 }
 
                 Text("Shifts the app's clock; it keeps ticking from there. Not saved, resets on relaunch.")

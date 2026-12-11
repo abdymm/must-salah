@@ -8,9 +8,8 @@
     "development": "en",
     "supported": [
       "Base",
-      "en",
-      "id",
       "ar",
+      "id",
     ],
   },
   "packages": [

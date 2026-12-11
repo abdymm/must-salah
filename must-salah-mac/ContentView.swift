@@ -4,6 +4,13 @@ import SwiftUI
 /// The dropdown panel shown when clicking the menu bar item.
 struct ContentView: View {
     @Environment(PrayerStore.self) private var store
+    /// Real time the panel opened, which starts the sky animation. Nil while closed, which pauses it.
+    @State private var openedAt: Date?
+    #if DEBUG
+    /// Time under the sky simulator's slider while it's being dragged.
+    @State private var previewDate: Date?
+    @AppStorage("debugSkySimulator") private var showsSkySimulator = true
+    #endif
 
     var body: some View {
         Group {
@@ -17,15 +24,28 @@ struct ContentView: View {
         .frame(width: 420)
         // Clicking the menu bar icon stops a playing adhan.
         .onAppear {
+            openedAt = Date()
             store.stopAdhan()
             Task { await store.refreshNotificationStatus() }
         }
-        .onDisappear { store.showingSettings = false }
+        .onDisappear {
+            openedAt = nil
+            store.showingSettings = false
+            #if DEBUG
+            previewDate = nil
+            #endif
+        }
     }
 
     private var mainPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+
+            #if DEBUG
+            if showsSkySimulator {
+                SkySimulator(previewDate: $previewDate, replay: { openedAt = Date() })
+            }
+            #endif
 
             if store.isAdhanPlaying {
                 Button {
@@ -87,7 +107,7 @@ struct ContentView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
                 Text(headline)
                     .font(.title3.weight(.semibold))
@@ -95,23 +115,46 @@ struct ContentView: View {
                 Spacer(minLength: 8)
                 Label(store.settings.cityName, systemImage: "location.fill")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
             if let subheadline {
                 Text(subheadline)
-                    .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                    .font(.callout).foregroundStyle(.white.opacity(0.9)).monospacedDigit()
             }
+            Spacer(minLength: 0)
             Label {
                 Text(verbatim: "\(Fmt.gregorian(store.now)) · \(Fmt.hijri(store.now))")
             } icon: {
                 Image(systemName: "calendar")
             }
                 .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 6)
+                .foregroundStyle(.white.opacity(0.85))
+                .lineLimit(1)
         }
+        // White text in light and dark mode: the sky has its own colours.
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+        .padding(.bottom, 7)
+        .frame(height: SkyScene.height)
+        .background {
+            SkyScene(
+                moment: skyMoment,
+                openedAt: openedAt
+            )
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    private var skyMoment: SkyMoment {
+        #if DEBUG
+        let now = previewDate ?? store.now
+        #else
+        let now = store.now
+        #endif
+        return SkyMoment(now: now, today: store.today, tomorrow: store.tomorrow)
     }
 
     private var headline: String {
