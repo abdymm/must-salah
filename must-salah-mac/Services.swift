@@ -80,6 +80,9 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     private let center = UNUserNotificationCenter.current()
     private var timeOffset: TimeInterval = 0
 
+    /// How long before Imsak the sahur reminder comes: enough time left to eat.
+    static let sahurLead: TimeInterval = 45 * 60
+
     override init() {
         super.init()
         center.delegate = self
@@ -95,13 +98,25 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     }
 
     /// Replaces all pending notifications with a 10-min reminder and an at-time alert per enabled prayer.
+    /// `sahur`: Imsak times on fasting days. They get those alerts too, plus an earlier sahur reminder.
     /// `now`/`timeOffset` come from the store's (possibly simulated) clock; triggers are shifted
     /// back to real time so they fire when the simulated clock reaches each prayer.
-    func reschedule(prayers: [PrayerTime], enabled: Set<PrayerName>, adhanWillPlay: Bool, now: Date, timeOffset: TimeInterval) {
+    func reschedule(prayers: [PrayerTime], enabled: Set<PrayerName>, sahur: [PrayerTime], adhanWillPlay: Bool, now: Date, timeOffset: TimeInterval) {
         center.removeAllPendingNotificationRequests()
         self.timeOffset = timeOffset
 
-        for prayer in prayers where enabled.contains(prayer.name) && PrayerName.alertable.contains(prayer.name) {
+        for imsak in sahur {
+            // Gives the clock time, not "in 45 minutes", so it's still right if the Mac shows it late after waking.
+            let time = Fmt.time(imsak.date)
+            add(id: "sahur-\(imsak.date.timeIntervalSince1970)",
+                at: imsak.date.addingTimeInterval(-Self.sahurLead),
+                title: String(localized: "Time for sahur"),
+                body: String(localized: "\(imsak.title) is at \(time)."),
+                sound: .default,
+                now: now)
+        }
+
+        for prayer in prayers where (enabled.contains(prayer.name) || sahur.contains(prayer)) && PrayerName.alertable.contains(prayer.name) {
             let time = Fmt.time(prayer.date)
             let adhanPlays = adhanWillPlay && prayer.name.isPrayer
             add(id: "before-\(prayer.date.timeIntervalSince1970)",

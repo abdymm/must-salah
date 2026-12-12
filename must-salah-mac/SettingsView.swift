@@ -121,6 +121,14 @@ struct SettingsView: View {
                         .onChange(of: settings.hijriAdjustment) { store.recalculate() }
                 }
 
+                Toggle("Sahur and Imsak reminders", isOn: $settings.sahurReminders)
+                    .onChange(of: settings.sahurReminders) { store.rescheduleNotifications() }
+                    .disabled(settings.ramadanMode == .off)
+                Text("On fasting days: 45 min before Imsak, then 10 min before and at Imsak.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
                 Text("On fasting days, counts down to Imsak and iftar. Change the Hijri date if it differs from your local announcement.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

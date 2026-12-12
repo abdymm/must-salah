@@ -1232,6 +1232,54 @@
           }
         }
       }
+    },
+    "Sahur and Imsak reminders" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكير السحور والإمساك"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengingat sahur dan Imsak"
+          }
+        }
+      }
+    },
+    "On fasting days: 45 min before Imsak, then 10 min before and at Imsak." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في أيام الصيام: قبل الإمساك بـ 45 دقيقة، ثم قبله بـ 10 دقائق وعند دخوله."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pada hari puasa: 45 mnt sebelum Imsak, lalu 10 mnt sebelum dan saat Imsak."
+          }
+        }
+      }
+    },
+    "Time for sahur" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حان وقت السحور"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktunya sahur"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

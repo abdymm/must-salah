@@ -56,7 +56,8 @@ struct SkySimulator: View {
             .controlSize(.small)
             HStack(spacing: 4) {
                 Text(verbatim: "Ramadan").font(.caption)
-                ramadanButton("Sahur") { $0.first { $0.name == .imsak }?.date.addingTimeInterval(-30 * 60) }
+                // The sahur reminder arrives 5 seconds later.
+                ramadanButton("Sahur") { $0.first { $0.name == .imsak }?.date.addingTimeInterval(-NotificationService.sahurLead - 5) }
                 ramadanButton("Imsak") { $0.first { $0.name == .imsak }?.date.addingTimeInterval(4 * 60) }
                 ramadanButton("Fasting") { $0.first { $0.name == .dzuhur }?.date.addingTimeInterval(60 * 60) }
                 ramadanButton("Before iftar") { $0.first { $0.name == .maghrib }?.date.addingTimeInterval(-15 * 60) }

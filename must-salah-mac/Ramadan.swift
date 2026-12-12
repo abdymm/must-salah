@@ -51,6 +51,12 @@ extension PrayerStore {
         }
     }
 
+    /// The Imsak times that get a sahur reminder and the Imsak alerts.
+    var sahurReminderTimes: [PrayerTime] {
+        guard settings.sahurReminders else { return [] }
+        return (today + tomorrow).filter { $0.name == .imsak && isFasting(on: $0.date) }
+    }
+
     /// What the menu bar counts down to: the five prayers, plus Imsak on fasting days.
     /// Imsak never becomes "active": Subuh is 10 minutes later, and approaching takes priority.
     var countdownTimes: [PrayerTime] {

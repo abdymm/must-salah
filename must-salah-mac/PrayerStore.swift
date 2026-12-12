@@ -173,6 +173,7 @@ final class PrayerStore {
         notifications.reschedule(
             prayers: today + tomorrow,
             enabled: settings.notifyPrayers,
+            sahur: sahurReminderTimes,
             adhanWillPlay: settings.adhanEnabled && settings.adhanURL != nil,
             now: currentDate(),
             timeOffset: timeOffset
