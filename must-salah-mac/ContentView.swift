@@ -19,11 +19,11 @@ struct ContentView: View {
         Group {
             if store.showingSettings {
                 FittingScrollView { SettingsView() }
+                    .padding(14)
             } else {
                 mainPanel
             }
         }
-        .padding(14)
         .frame(width: 420)
         // Clicking the menu bar icon stops a playing adhan.
         .onAppear {
@@ -53,9 +53,17 @@ struct ContentView: View {
     }
 
     private var mainPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        // The sky runs to the panel's edges; everything below it keeps a margin.
+        VStack(spacing: 0) {
             header
+            details
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+        }
+    }
 
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 12) {
             #if DEBUG
             if showsSkySimulator {
                 SkySimulator(previewDate: $previewDate, replay: { openedAt = Date() })
@@ -115,8 +123,6 @@ struct ContentView: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.12)))
             }
 
-            Divider()
-
             let displayed = store.displayedTimes
             HStack(spacing: 4) {
                 Text(displayed.label.uppercased())
@@ -169,8 +175,8 @@ struct ContentView: View {
         }
         // White text in light and dark mode: the sky has its own colours.
         .foregroundStyle(.white)
-        .padding(.horizontal, 12)
-        .padding(.top, 10)
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
         .padding(.bottom, 7)
         .frame(height: SkyScene.height)
         .background {
@@ -181,7 +187,7 @@ struct ContentView: View {
                 ramadan: store.ramadanScene
             )
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipped()
     }
 
     private var skyMoment: SkyMoment {
