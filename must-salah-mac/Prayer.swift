@@ -48,11 +48,12 @@ struct PrayerTime: Identifiable, Hashable {
     var id: Date { date }
 
     /// Dzuhur becomes Jumat on Fridays.
+    var isJumat: Bool {
+        name == .dzuhur && Calendar.current.component(.weekday, from: date) == 6
+    }
+
     var title: String {
-        if name == .dzuhur, Calendar.current.component(.weekday, from: date) == 6 {
-            return String(localized: "Jumat")
-        }
-        return name.title
+        isJumat ? String(localized: "Jumat") : name.title
     }
 }
 

@@ -161,7 +161,7 @@ struct ContentView: View {
             SkyScene(
                 moment: skyMoment,
                 openedAt: openedAt,
-                isPrayerActive: store.state?.active != nil
+                prayer: store.state?.active.flatMap { PrayerScene(prayer: $0) }
             )
         }
         .clipShape(RoundedRectangle(cornerRadius: 10))

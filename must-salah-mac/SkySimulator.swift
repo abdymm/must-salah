@@ -43,6 +43,17 @@ struct SkySimulator: View {
                 }
             }
             .controlSize(.small)
+            HStack(spacing: 4) {
+                ForEach(prayers) { scene in
+                    Button {
+                        store.simulate(scene.date)
+                        replay()
+                    } label: {
+                        Text(verbatim: scene.name)
+                    }
+                }
+            }
+            .controlSize(.small)
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.purple.opacity(0.12)))
@@ -72,7 +83,6 @@ struct SkySimulator: View {
     private var scenes: [Scene] {
         guard let subuh = time(of: .subuh),
               let syuruk = time(of: .syuruk),
-              let dzuhur = time(of: .dzuhur),
               let ashar = time(of: .ashar),
               let maghrib = time(of: .maghrib),
               let isya = time(of: .isya)
@@ -83,9 +93,34 @@ struct SkySimulator: View {
             Scene(name: "Golden", date: between(ashar, maghrib, 0.6)),
             Scene(name: "Sunset", date: between(maghrib, isya, 0.2)),
             Scene(name: "Night", date: isya.addingTimeInterval(90 * 60)),
-            // Five minutes in, so the mosque glows but the adhan doesn't play.
-            Scene(name: "Prayer", date: dzuhur.addingTimeInterval(5 * 60)),
         ]
+    }
+
+    /// Five minutes into each prayer, so its animation shows but the adhan doesn't play.
+    private var prayers: [Scene] {
+        guard let subuh = time(of: .subuh),
+              let dzuhur = time(of: .dzuhur),
+              let ashar = time(of: .ashar),
+              let maghrib = time(of: .maghrib),
+              let isya = time(of: .isya)
+        else { return [] }
+
+        // 1 = Sunday … 6 = Friday. Dzuhur skips Friday; Jumat goes to the next one.
+        let weekday = Calendar.current.component(.weekday, from: dzuhur)
+        let daysToFriday = (6 - weekday + 7) % 7
+        let times: [(name: String, date: Date)] = [
+            (name: "Subuh", date: subuh),
+            (name: "Dzuhur", date: adding(days: weekday == 6 ? 1 : 0, to: dzuhur)),
+            (name: "Jumat", date: adding(days: daysToFriday, to: dzuhur)),
+            (name: "Ashar", date: ashar),
+            (name: "Maghrib", date: maghrib),
+            (name: "Isya", date: isya),
+        ]
+        return times.map { Scene(name: $0.name, date: $0.date.addingTimeInterval(5 * 60)) }
+    }
+
+    private func adding(days: Int, to date: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: days, to: date) ?? date
     }
 
     private func time(of name: PrayerName) -> Date? {

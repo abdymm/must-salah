@@ -66,6 +66,27 @@ struct SkyMoment: Equatable {
     }
 }
 
+/// The calm animation shown for 30 minutes after a prayer starts, on top of the mosque's glow.
+enum PrayerScene {
+    case subuh    // first light spreads along the horizon, mist drifts past the mosque
+    case dzuhur   // sun rays turn slowly
+    case jumat    // Dzuhur's rays, plus rings spreading from the minarets
+    case ashar    // a few birds glide across
+    case maghrib  // lanterns light up one by one
+    case isya     // one shooting star, then brighter stars
+
+    init?(prayer: PrayerTime) {
+        switch prayer.name {
+        case .subuh: self = .subuh
+        case .dzuhur: self = prayer.isJumat ? .jumat : .dzuhur
+        case .ashar: self = .ashar
+        case .maghrib: self = .maghrib
+        case .isya: self = .isya
+        case .imsak, .syuruk: return nil
+        }
+    }
+}
+
 /// Animated sky behind the panel's header. The sun or moon glides into place when the panel
 /// opens, then clouds drift and stars twinkle until it closes. Still with Reduce Motion on.
 struct SkyScene: View {
@@ -75,8 +96,8 @@ struct SkyScene: View {
     let moment: SkyMoment
     /// When the panel opened, in real time (not the store's simulated clock). Nil while closed.
     let openedAt: Date?
-    /// A prayer started within the last 30 minutes: the mosque lights up and glows.
-    let isPrayerActive: Bool
+    /// Set for 30 minutes after a prayer starts: the mosque glows and the prayer's own animation plays.
+    let prayer: PrayerScene?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
@@ -86,9 +107,10 @@ struct SkyScene: View {
             let elapsed = secondsSinceOpened(at: timeline.date)
             let painter = SkyPainter(
                 moment: moment,
-                isPrayerActive: isPrayerActive,
+                prayer: prayer,
                 time: reduceMotion ? 0 : elapsed,
-                intro: reduceMotion ? 1 : Self.easeOut(elapsed / Self.introDuration)
+                intro: reduceMotion ? 1 : Self.easeOut(elapsed / Self.introDuration),
+                isStill: reduceMotion
             )
             Canvas { context, size in
                 painter.draw(in: &context, size: size)
@@ -174,11 +196,13 @@ private extension Color {
 /// Draws one frame. Everything is a pure function of the moment, the time since opening, and the intro.
 private struct SkyPainter {
     let moment: SkyMoment
-    let isPrayerActive: Bool
+    let prayer: PrayerScene?
     /// Seconds since the panel opened.
     let time: Double
     /// 0 → 1 while the sun or moon glides into place.
     let intro: Double
+    /// Reduce Motion: draw one settled frame.
+    let isStill: Bool
 
     private struct Star {
         let x: Double
@@ -219,14 +243,26 @@ private struct SkyPainter {
                 endPoint: CGPoint(x: 0, y: horizon)
             )
         )
+        if prayer == .subuh {
+            drawFirstLight(in: context, size: size, horizon: horizon)
+        }
         drawStars(in: &context, size: size)
+        if prayer == .dzuhur || prayer == .jumat {
+            drawRays(in: &context, size: size, horizon: horizon, palette: palette)
+        }
         if moment.phase == .night {
             drawMoon(in: &context, size: size, palette: palette)
         } else {
             drawSun(in: &context, size: size, horizon: horizon, palette: palette)
         }
         drawClouds(in: &context, size: size, palette: palette)
-        if isPrayerActive {
+        if prayer == .isya {
+            drawShootingStar(in: &context, size: size)
+        }
+        if prayer == .ashar {
+            drawBirds(in: &context, size: size, palette: palette)
+        }
+        if prayer != nil {
             // Breathes slowly, once every 4 seconds or so.
             let breath = 0.5 + 0.5 * sin(time * 1.6)
             drawGlow(
@@ -237,7 +273,16 @@ private struct SkyPainter {
                 opacity: (0.55 + 0.25 * breath) * intro
             )
         }
+        if prayer == .jumat {
+            drawRings(in: &context, mosqueX: mosqueX, horizon: horizon)
+        }
         drawMosque(in: &context, centerX: mosqueX, base: horizon + 4, palette: palette)
+        if prayer == .maghrib {
+            drawLanterns(in: &context, size: size, mosqueX: mosqueX, horizon: horizon, palette: palette)
+        }
+        if prayer == .subuh {
+            drawMist(in: context, size: size, horizon: horizon)
+        }
         drawGround(in: &context, size: size, horizon: horizon, palette: palette)
         drawTextShade(in: &context, size: size)
     }
@@ -252,12 +297,14 @@ private struct SkyPainter {
         case .sunset: strength = moment.progress * 0.8
         case .day, .golden: return
         }
+        // At Isya the stars brighten once the shooting star has passed.
+        let boost: Double = prayer == .isya ? 1 + 0.4 * stage(from: 3, lasting: 2.5) : 1
         for star in Self.stars {
             let twinkle = 0.6 + 0.4 * sin(time * star.speed + star.offset)
             let center = CGPoint(x: star.x * Double(size.width), y: star.y * Double(size.height))
             context.fill(
-                circle(at: center, radius: star.radius),
-                with: .color(.white.opacity(strength * twinkle * 0.9))
+                circle(at: center, radius: star.radius * (0.6 + 0.4 * boost)),
+                with: .color(.white.opacity(min(strength * twinkle * 0.9 * boost, 1)))
             )
         }
     }
@@ -351,6 +398,219 @@ private struct SkyPainter {
         return path
     }
 
+    // MARK: Prayer scenes
+
+    /// 0 → 1 over part of the timeline, eased at both ends. Already finished with Reduce Motion on.
+    private func stage(from start: Double, lasting duration: Double) -> Double {
+        guard !isStill else { return 1 }
+        let value = min(max((time - start) / duration, 0), 1)
+        return value * value * (3 - 2 * value)
+    }
+
+    /// Subuh: light spreads out along the horizon from where the sun will rise.
+    private func drawFirstLight(in context: GraphicsContext, size: CGSize, horizon: CGFloat) {
+        let spread = stage(from: 0.4, lasting: 6)
+        let width = Double(size.width)
+        drawSoftEllipse(
+            in: context,
+            at: CGPoint(x: width * 0.46, y: Double(horizon)),
+            radiusX: width * (0.15 + 0.45 * spread),
+            radiusY: 22 + 18 * spread,
+            color: Color(hex: 0xFFCFA0),
+            opacity: 0.2 + 0.4 * spread
+        )
+    }
+
+    /// Subuh: thin mist sways along the ground, in front of the mosque.
+    private func drawMist(in context: GraphicsContext, size: CGSize, horizon: CGFloat) {
+        let width = Double(size.width)
+        let bands: [(x: Double, lift: Double, radiusX: Double, radiusY: Double, offset: Double)] = [
+            (x: 0.32, lift: 5, radiusX: 120, radiusY: 8, offset: 0),
+            (x: 0.66, lift: 9, radiusX: 105, radiusY: 7, offset: 2.1),
+            (x: 0.90, lift: 4, radiusX: 95, radiusY: 9, offset: 4.2),
+        ]
+        for band in bands {
+            let sway = 26 * sin(time * 0.22 + band.offset)
+            drawSoftEllipse(
+                in: context,
+                at: CGPoint(x: width * band.x + sway, y: Double(horizon) - band.lift),
+                radiusX: band.radiusX,
+                radiusY: band.radiusY,
+                color: Color(hex: 0xFFE9E0),
+                opacity: 0.42 * intro
+            )
+        }
+    }
+
+    /// Dzuhur and Jumat: wide, faint rays that turn about two degrees a second.
+    private func drawRays(in context: inout GraphicsContext, size: CGSize, horizon: CGFloat, palette: SkyPalette) {
+        let center = sunPosition(moment.sunProgress * intro, size: size, horizon: horizon)
+        let length = 100.0
+        let halfWidth = 0.08
+        var rays = Path()
+        for index in 0..<12 {
+            let angle = time * 0.04 + Double(index) * Double.pi / 6
+            rays.move(to: center)
+            rays.addLine(to: point(from: center, angle: angle - halfWidth, distance: length))
+            rays.addLine(to: point(from: center, angle: angle + halfWidth, distance: length))
+            rays.closeSubpath()
+        }
+        context.fill(
+            rays,
+            with: .radialGradient(
+                Gradient(colors: [palette.glow.opacity(0.6 * intro), palette.glow.opacity(0)]),
+                center: center,
+                startRadius: 10,
+                endRadius: CGFloat(length)
+            )
+        )
+    }
+
+    /// Jumat: faint rings spread from both minarets, like the call to prayer carrying across the city.
+    private func drawRings(in context: inout GraphicsContext, mosqueX: CGFloat, horizon: CGFloat) {
+        let period = 4.5
+        for side: CGFloat in [-42, 42] {
+            let center = CGPoint(x: mosqueX + side, y: horizon - 36)
+            for index in 0..<2 {
+                let shift = Double(index) * 0.5
+                let progress = isStill ? 0.3 + shift : (time / period + shift).truncatingRemainder(dividingBy: 1)
+                let opacity = 0.55 * sin(Double.pi * progress) * intro
+                context.stroke(
+                    circle(at: center, radius: 4 + 28 * progress),
+                    with: .color(.white.opacity(opacity)),
+                    lineWidth: 1
+                )
+            }
+        }
+    }
+
+    /// Ashar: a small flock glides past the sun and off to the side, once.
+    private func drawBirds(in context: inout GraphicsContext, size: CGSize, palette: SkyPalette) {
+        let progress = isStill ? 0.45 : (time - 1.2) / 11
+        guard progress > 0, progress < 1 else { return }
+
+        let width = Double(size.width)
+        let leadX = width * 0.44 + (width * 0.56 + 50) * progress
+        let leadY = 78 - 38 * progress
+        let opacity = min(progress / 0.12, 1) * 0.85
+        let flock: [(dx: Double, dy: Double, span: Double)] = [
+            (dx: 0, dy: 0, span: 5.5),
+            (dx: -13, dy: 5, span: 4.8),
+            (dx: -15, dy: -6, span: 4.6),
+            (dx: -27, dy: 9, span: 4.2),
+            (dx: -31, dy: -3, span: 4),
+        ]
+        var birds = Path()
+        for (index, bird) in flock.enumerated() {
+            let offset = Double(index) * 1.3
+            let x = leadX + bird.dx
+            let y = leadY + bird.dy + 1.5 * sin(time * 0.9 + offset)
+            // Mostly gliding: the wings barely move.
+            let wing = 2.2 + 1.1 * sin(time * 3 + offset)
+            birds.move(to: CGPoint(x: x - bird.span, y: y - wing))
+            birds.addQuadCurve(
+                to: CGPoint(x: x, y: y),
+                control: CGPoint(x: x - bird.span * 0.4, y: y - wing * 1.2)
+            )
+            birds.addQuadCurve(
+                to: CGPoint(x: x + bird.span, y: y - wing),
+                control: CGPoint(x: x + bird.span * 0.4, y: y - wing * 1.2)
+            )
+        }
+        context.stroke(
+            birds,
+            with: .color(palette.ground.opacity(opacity)),
+            style: StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round)
+        )
+    }
+
+    /// Maghrib: lanterns on a string beside the mosque light up one by one, then stay lit.
+    private func drawLanterns(in context: inout GraphicsContext, size: CGSize, mosqueX: CGFloat, horizon: CGFloat, palette: SkyPalette) {
+        let start = CGPoint(x: size.width * 0.47, y: horizon - 30)
+        let end = CGPoint(x: mosqueX - 42, y: horizon - 26)
+        let sag = CGPoint(x: (start.x + end.x) / 2, y: horizon - 12)
+
+        var string = Path()
+        string.move(to: CGPoint(x: start.x, y: horizon + 4))
+        string.addLine(to: start)
+        string.addQuadCurve(to: end, control: sag)
+        context.stroke(string, with: .color(palette.ground), lineWidth: 1.2)
+
+        let count = 4
+        for index in 0..<count {
+            let t = CGFloat(index + 1) / CGFloat(count + 1)
+            let knot = quadPoint(start, sag, end, t)
+            let body = CGRect(x: knot.x - 2.5, y: knot.y + 2, width: 5, height: 7)
+            let lit = stage(from: 1.2 + Double(index) * 0.7, lasting: 0.9)
+            let flicker = 1 + 0.08 * sin(time * 2.2 + Double(index) * 1.7)
+
+            drawGlow(
+                in: &context,
+                at: CGPoint(x: body.midX, y: body.midY),
+                radius: 15 * flicker,
+                color: Color(hex: 0xFFD27A),
+                opacity: 0.75 * lit
+            )
+            let lantern = Path(roundedRect: body, cornerRadius: 1.8)
+            context.fill(lantern, with: .color(palette.ground))
+            context.fill(lantern, with: .color(Color(hex: 0xFFD98A).opacity(lit)))
+            context.fill(
+                Path(CGRect(x: knot.x - 1.5, y: knot.y, width: 3, height: 2.5)),
+                with: .color(palette.ground)
+            )
+        }
+    }
+
+    /// Isya: one shooting star, a couple of seconds after the panel opens.
+    private func drawShootingStar(in context: inout GraphicsContext, size: CGSize) {
+        let progress = (time - 1.8) / 1.3
+        guard !isStill, progress > 0, progress < 1 else { return }
+
+        let width = Double(size.width)
+        func position(_ value: Double) -> CGPoint {
+            CGPoint(x: width * (0.95 - 0.32 * value), y: 30 + 24 * value)
+        }
+        let head = position(progress)
+        let tail = position(max(progress - 0.35, 0))
+        let opacity = sin(Double.pi * progress)
+
+        var trail = Path()
+        trail.move(to: tail)
+        trail.addLine(to: head)
+        context.stroke(
+            trail,
+            with: .linearGradient(
+                Gradient(colors: [.white.opacity(0), .white.opacity(opacity)]),
+                startPoint: tail,
+                endPoint: head
+            ),
+            style: StrokeStyle(lineWidth: 1.4, lineCap: .round)
+        )
+        context.fill(circle(at: head, radius: 1.4), with: .color(.white.opacity(opacity)))
+    }
+
+    /// A soft-edged ellipse: a round glow, squashed.
+    private func drawSoftEllipse(in context: GraphicsContext, at center: CGPoint, radiusX: Double, radiusY: Double, color: Color, opacity: Double) {
+        var squashed = context
+        squashed.translateBy(x: center.x, y: center.y)
+        squashed.scaleBy(x: 1, y: CGFloat(radiusY / radiusX))
+        drawGlow(in: &squashed, at: .zero, radius: radiusX, color: color, opacity: opacity)
+    }
+
+    private func point(from center: CGPoint, angle: Double, distance: Double) -> CGPoint {
+        CGPoint(x: Double(center.x) + distance * cos(angle), y: Double(center.y) + distance * sin(angle))
+    }
+
+    private func quadPoint(_ start: CGPoint, _ control: CGPoint, _ end: CGPoint, _ t: CGFloat) -> CGPoint {
+        let a = (1 - t) * (1 - t)
+        let b = 2 * (1 - t) * t
+        let c = t * t
+        return CGPoint(
+            x: a * start.x + b * control.x + c * end.x,
+            y: a * start.y + b * control.y + c * end.y
+        )
+    }
+
     // MARK: Ground
 
     private func drawMosque(in context: inout GraphicsContext, centerX: CGFloat, base: CGFloat, palette: SkyPalette) {
@@ -375,7 +635,7 @@ private struct SkyPainter {
         }
         context.fill(mosque, with: .color(palette.ground))
 
-        let lights = isPrayerActive ? 1 : palette.lights
+        let lights: Double = prayer == nil ? palette.lights : 1
         guard lights > 0 else { return }
         var windows = Path()
         for offset: CGFloat in [-20, 0, 20] {
