@@ -30,6 +30,7 @@ final class PrayerStore {
     func simulate(_ date: Date) {
         timeOffset = date.timeIntervalSince(Date())
         lastAdhanPrayer = nil
+        pause.reset()
         recalculate()
     }
 
@@ -43,6 +44,7 @@ final class PrayerStore {
     func resetSimulation() {
         timeOffset = 0
         stopAdhan()
+        pause.reset()
         recalculate()
     }
 
@@ -60,6 +62,8 @@ final class PrayerStore {
     @ObservationIgnored private let location = LocationService()
     @ObservationIgnored private let notifications = NotificationService()
     @ObservationIgnored private let adhan = AdhanPlayer()
+    /// The optional full-screen pause. Its logic is in PrayerPause.swift.
+    @ObservationIgnored let pause = PauseController()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var computedDay: Date?
     @ObservationIgnored private var lastAdhanPrayer: Date?
@@ -69,6 +73,7 @@ final class PrayerStore {
         location.onUpdate = { [weak self] in self?.locationUpdated($0) }
         location.onError = { [weak self] in self?.locationStatus = $0 }
         adhan.onFinish = { [weak self] in self?.isAdhanPlaying = false }
+        pause.onSkip = { [weak self] in self?.stopAdhan() }
 
         Task {
             await notifications.requestAuthorization()
@@ -189,6 +194,7 @@ final class PrayerStore {
         self.now = now
         state = MenuBarState.compute(now: now, prayers: countdownTimes)
         playAdhanIfNeeded(now: now)
+        updatePause()
         scheduleNextTick(after: now)
     }
 

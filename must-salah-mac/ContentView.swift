@@ -18,7 +18,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if store.showingSettings {
-                SettingsView()
+                FittingScrollView { SettingsView() }
             } else {
                 mainPanel
             }

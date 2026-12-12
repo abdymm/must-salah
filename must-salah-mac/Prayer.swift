@@ -20,7 +20,7 @@ enum PrayerName: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .imsak: "moon.stars.fill"
         case .subuh: "sun.horizon.fill"
-        case .syuruk: "sunrise.fill"
+        case .syuruk: "sunrise.fill"           
         case .dzuhur: "sun.max.fill"
         case .ashar: "sun.min.fill"
         case .maghrib: "sunset.fill"

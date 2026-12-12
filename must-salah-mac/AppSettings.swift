@@ -28,6 +28,9 @@ final class AppSettings {
         static let ramadanMode = "ramadanMode"
         static let hijriAdjustment = "hijriAdjustment"
         static let sahurReminders = "sahurReminders"
+        static let pauseEnabled = "pauseEnabled"
+        static let pauseMinutes = "pauseMinutes"
+        static let pausePrayers = "pausePrayers"
     }
 
     var language: AppLanguage {
@@ -46,6 +49,18 @@ final class AppSettings {
     var sahurReminders: Bool {
         didSet { UserDefaults.standard.set(sahurReminders, forKey: Key.sahurReminders) }
     }
+
+    /// Covers every screen when a prayer starts. Off unless the user turns it on.
+    var pauseEnabled: Bool {
+        didSet { UserDefaults.standard.set(pauseEnabled, forKey: Key.pauseEnabled) }
+    }
+    var pauseMinutes: Int {
+        didSet { UserDefaults.standard.set(pauseMinutes, forKey: Key.pauseMinutes) }
+    }
+    var pausePrayers: Set<PrayerName> {
+        didSet { UserDefaults.standard.set(pausePrayers.map(\.rawValue), forKey: Key.pausePrayers) }
+    }
+    static let pauseLengths = [1, 3, 5, 10]
 
     /// Per-prayer minute adjustments (e.g. to match a local mosque). Imsak follows Subuh.
     var offsets: [PrayerName: Int] {
@@ -106,6 +121,14 @@ final class AppSettings {
         ramadanMode = RamadanMode(rawValue: d.string(forKey: Key.ramadanMode) ?? "") ?? .automatic
         hijriAdjustment = d.integer(forKey: Key.hijriAdjustment)
         sahurReminders = d.object(forKey: Key.sahurReminders) as? Bool ?? true
+        pauseEnabled = d.bool(forKey: Key.pauseEnabled)
+        let savedMinutes = d.integer(forKey: Key.pauseMinutes)
+        pauseMinutes = AppSettings.pauseLengths.contains(savedMinutes) ? savedMinutes : 3
+        if let saved = d.stringArray(forKey: Key.pausePrayers) {
+            pausePrayers = Set(saved.compactMap(PrayerName.init(rawValue:)))
+        } else {
+            pausePrayers = Set(PrayerName.prayers)
+        }
         language = AppLanguage(rawValue: d.string(forKey: Key.language) ?? "") ?? .system
         let rawOffsets = d.dictionary(forKey: Key.offsets) as? [String: Int] ?? [:]
         offsets = Dictionary(uniqueKeysWithValues: rawOffsets.compactMap { key, value in

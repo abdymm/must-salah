@@ -1,3 +1,4 @@
+import AppKit
 import StoreKit
 import SwiftUI
 
@@ -135,6 +136,33 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            section("Full-Screen Pause") {
+                HStack {
+                    Toggle("Pause the screen at prayer time", isOn: $settings.pauseEnabled)
+                    Spacer()
+                    Button("Preview") { store.previewPause() }
+                }
+                if settings.pauseEnabled {
+                    HStack(spacing: 4) {
+                        ForEach(PrayerName.prayers) { name in
+                            Toggle(name.title, isOn: pauseBinding(for: name))
+                                .toggleStyle(.button)
+                        }
+                    }
+                    .controlSize(.small)
+                    Picker("Length", selection: $settings.pauseMinutes) {
+                        ForEach(AppSettings.pauseLengths, id: \.self) { minutes in
+                            Text("\(String(minutes)) min").tag(minutes)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Text("Covers every screen with the sky and a verse or hadith. You can skip it 10 seconds before it starts, or hold Esc for 3 seconds to close it.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             section("Adhan") {
                 Toggle("Play adhan at prayer time", isOn: $settings.adhanEnabled)
                     .onChange(of: settings.adhanEnabled) { store.rescheduleNotifications() }
@@ -246,6 +274,19 @@ struct SettingsView: View {
         )
     }
 
+    private func pauseBinding(for name: PrayerName) -> Binding<Bool> {
+        Binding(
+            get: { store.settings.pausePrayers.contains(name) },
+            set: { isOn in
+                if isOn {
+                    store.settings.pausePrayers.insert(name)
+                } else {
+                    store.settings.pausePrayers.remove(name)
+                }
+            }
+        )
+    }
+
     private func notifyBinding(for name: PrayerName) -> Binding<Bool> {
         Binding(
             get: { store.settings.notifyPrayers.contains(name) },
@@ -269,5 +310,25 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
             content()
         }
+    }
+}
+
+/// As tall as its content, but scrolls when that wouldn't fit on the screen.
+struct FittingScrollView<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var contentHeight: CGFloat = 600
+
+    var body: some View {
+        ScrollView {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: min(contentHeight, maxHeight))
+    }
+
+    private var maxHeight: CGFloat {
+        (NSScreen.main?.visibleFrame.height ?? 800) - 60
     }
 }

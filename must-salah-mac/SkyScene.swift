@@ -67,7 +67,7 @@ struct SkyMoment: Equatable {
 }
 
 /// The calm animation shown for 30 minutes after a prayer starts, on top of the mosque's glow.
-enum PrayerScene {
+enum PrayerScene: String {
     case subuh    // first light spreads along the horizon, mist drifts past the mosque
     case dzuhur   // sun rays turn slowly
     case jumat    // Dzuhur's rays, plus rings spreading from the minarets
@@ -92,6 +92,8 @@ enum PrayerScene {
 struct SkyScene: View {
     static let height: CGFloat = 130
     private static let introDuration: TimeInterval = 1.4
+    /// A full screen's width in the painter's units.
+    private static let fullScreenWidth: CGFloat = 620
 
     let moment: SkyMoment
     /// When the panel opened, in real time (not the store's simulated clock). Nil while closed.
@@ -100,6 +102,8 @@ struct SkyScene: View {
     let prayer: PrayerScene?
     /// Hangs lanterns above the mosque and adds a small village.
     let ramadan: RamadanScene?
+    /// Covers a whole screen: everything is drawn larger, and the whole sky is dimmed for centred text.
+    var isFullScreen = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
@@ -113,10 +117,14 @@ struct SkyScene: View {
                 ramadan: ramadan,
                 time: reduceMotion ? 0 : elapsed,
                 intro: reduceMotion ? 1 : Self.easeOut(elapsed / Self.introDuration),
-                isStill: reduceMotion
+                isStill: reduceMotion,
+                isFullScreen: isFullScreen
             )
             Canvas { context, size in
-                painter.draw(in: &context, size: size)
+                // Painted in the panel's small units, then scaled up.
+                let scale = isFullScreen ? max(size.width / Self.fullScreenWidth, 1) : 1
+                context.scaleBy(x: scale, y: scale)
+                painter.draw(in: &context, size: CGSize(width: size.width / scale, height: size.height / scale))
             }
         }
         // Painted left to right, then mirrored as a whole for Arabic, so the text stays on the clear side.
@@ -207,6 +215,7 @@ private struct SkyPainter {
     let intro: Double
     /// Reduce Motion: draw one settled frame.
     let isStill: Bool
+    let isFullScreen: Bool
 
     private struct Star {
         let x: Double
@@ -262,7 +271,9 @@ private struct SkyPainter {
         } else {
             drawSun(in: &context, size: size, horizon: horizon, palette: palette)
         }
-        drawClouds(in: &context, size: size, palette: palette)
+        if !isFullScreen { // clouds would pass behind the verse
+            drawClouds(in: &context, size: size, palette: palette)
+        }
         if ramadan == .iftar {
             drawSkyLanterns(in: &context, size: size, horizon: horizon)
         }
@@ -879,6 +890,10 @@ private struct SkyPainter {
     /// Darkens the sky behind the headline and city name, so white text is readable at any time of day.
     private func drawTextShade(in context: inout GraphicsContext, size: CGSize) {
         let full = Path(CGRect(origin: .zero, size: size))
+        guard !isFullScreen else {
+            context.fill(full, with: .color(.black.opacity(0.5)))
+            return
+        }
         context.fill(
             full,
             with: .linearGradient(
