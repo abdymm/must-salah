@@ -25,10 +25,20 @@ final class AppSettings {
         static let adhanFileName = "adhanFileName"
         static let offsets = "offsets"
         static let language = "language"
+        static let ramadanMode = "ramadanMode"
+        static let hijriAdjustment = "hijriAdjustment"
     }
 
     var language: AppLanguage {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: Key.language) }
+    }
+
+    var ramadanMode: RamadanMode {
+        didSet { UserDefaults.standard.set(ramadanMode.rawValue, forKey: Key.ramadanMode) }
+    }
+    /// Days added to the Hijri date (-1, 0 or 1), for when the local announcement differs.
+    var hijriAdjustment: Int {
+        didSet { UserDefaults.standard.set(hijriAdjustment, forKey: Key.hijriAdjustment) }
     }
 
     /// Per-prayer minute adjustments (e.g. to match a local mosque). Imsak follows Subuh.
@@ -87,6 +97,8 @@ final class AppSettings {
         }
         adhanEnabled = d.object(forKey: Key.adhanEnabled) as? Bool ?? false
         adhanFileName = d.string(forKey: Key.adhanFileName)
+        ramadanMode = RamadanMode(rawValue: d.string(forKey: Key.ramadanMode) ?? "") ?? .automatic
+        hijriAdjustment = d.integer(forKey: Key.hijriAdjustment)
         language = AppLanguage(rawValue: d.string(forKey: Key.language) ?? "") ?? .system
         let rawOffsets = d.dictionary(forKey: Key.offsets) as? [String: Int] ?? [:]
         offsets = Dictionary(uniqueKeysWithValues: rawOffsets.compactMap { key, value in

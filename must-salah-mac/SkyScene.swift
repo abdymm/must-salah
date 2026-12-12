@@ -98,6 +98,8 @@ struct SkyScene: View {
     let openedAt: Date?
     /// Set for 30 minutes after a prayer starts: the mosque glows and the prayer's own animation plays.
     let prayer: PrayerScene?
+    /// Hangs lanterns above the mosque and adds a small village.
+    let ramadan: RamadanScene?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
@@ -108,6 +110,7 @@ struct SkyScene: View {
             let painter = SkyPainter(
                 moment: moment,
                 prayer: prayer,
+                ramadan: ramadan,
                 time: reduceMotion ? 0 : elapsed,
                 intro: reduceMotion ? 1 : Self.easeOut(elapsed / Self.introDuration),
                 isStill: reduceMotion
@@ -197,6 +200,7 @@ private extension Color {
 private struct SkyPainter {
     let moment: SkyMoment
     let prayer: PrayerScene?
+    let ramadan: RamadanScene?
     /// Seconds since the panel opened.
     let time: Double
     /// 0 → 1 while the sun or moon glides into place.
@@ -246,6 +250,9 @@ private struct SkyPainter {
         if prayer == .subuh {
             drawFirstLight(in: context, size: size, horizon: horizon)
         }
+        if case .imsak(let progress)? = ramadan {
+            drawDawnLine(in: context, size: size, horizon: horizon, progress: progress)
+        }
         drawStars(in: &context, size: size)
         if prayer == .dzuhur || prayer == .jumat {
             drawRays(in: &context, size: size, horizon: horizon, palette: palette)
@@ -256,6 +263,12 @@ private struct SkyPainter {
             drawSun(in: &context, size: size, horizon: horizon, palette: palette)
         }
         drawClouds(in: &context, size: size, palette: palette)
+        if ramadan == .iftar {
+            drawSkyLanterns(in: &context, size: size, horizon: horizon)
+        }
+        if let ramadan {
+            drawHangingLanterns(in: context, size: size, scene: ramadan, palette: palette)
+        }
         if prayer == .isya {
             drawShootingStar(in: &context, size: size)
         }
@@ -277,7 +290,9 @@ private struct SkyPainter {
             drawRings(in: &context, mosqueX: mosqueX, horizon: horizon)
         }
         drawMosque(in: &context, centerX: mosqueX, base: horizon + 4, palette: palette)
-        if prayer == .maghrib {
+        if let ramadan {
+            drawVillage(in: &context, size: size, horizon: horizon, scene: ramadan, palette: palette)
+        } else if prayer == .maghrib {
             drawLanterns(in: &context, size: size, mosqueX: mosqueX, horizon: horizon, palette: palette)
         }
         if prayer == .subuh {
@@ -396,6 +411,189 @@ private struct SkyPainter {
         path.addEllipse(in: CGRect(x: center.x - 16 * scale, y: center.y - 10 * scale, width: 18 * scale, height: 18 * scale))
         path.addEllipse(in: CGRect(x: center.x - 4 * scale, y: center.y - 15 * scale, width: 23 * scale, height: 23 * scale))
         return path
+    }
+
+    // MARK: Ramadan
+
+    private static let lanterns: [(x: Double, length: Double, speed: Double, offset: Double)] = [
+        (x: 0.71, length: 28, speed: 0.9, offset: 0),
+        (x: 0.795, length: 25, speed: 0.75, offset: 1.9),
+        (x: 0.88, length: 29, speed: 0.85, offset: 3.1),
+        (x: 0.96, length: 26, speed: 1, offset: 4.4),
+    ]
+
+    /// How brightly a hanging lantern burns, 0 → 1. Changes play out after the panel opens.
+    private func lanternLevel(_ index: Int, in scene: RamadanScene) -> Double {
+        switch scene {
+        case .ambient, .sahur, .iftar:
+            return 1
+        case .imsak(let progress):
+            let dimmed = 0.45 - 0.35 * progress
+            return 1 - (1 - dimmed) * stage(from: 1 + Double(index) * 0.5, lasting: 4)
+        case .beforeIftar(let progress):
+            // One is lit at the start of the half hour, all four in the last few minutes.
+            let lit = 1 + Int(progress * 3.99)
+            return index < lit ? stage(from: 0.8 + Double(index) * 0.8, lasting: 0.9) : 0
+        }
+    }
+
+    /// How brightly a village window is lit, 0 → 1.
+    private func windowLevel(_ index: Int, of count: Int, in scene: RamadanScene, palette: SkyPalette) -> Double {
+        switch scene {
+        case .ambient:
+            return index.isMultiple(of: 3) ? palette.lights * 0.7 : 0
+        case .sahur(let progress):
+            // More of the village is awake as Imsak gets closer.
+            let awake = 3 + Int(progress * Double(count - 3) + 0.5)
+            return index < awake ? stage(from: 0.8 + Double(index) * 0.5, lasting: 0.6) : 0
+        case .imsak(let progress):
+            let dimmed = 0.4 - 0.3 * progress
+            return 1 - (1 - dimmed) * stage(from: 0.8 + Double(index) * 0.35, lasting: 2.5)
+        case .beforeIftar:
+            return 0
+        case .iftar:
+            return 1
+        }
+    }
+
+    /// Lanterns on strings above the mosque, lowered in as the panel opens, then swaying gently.
+    private func drawHangingLanterns(in context: GraphicsContext, size: CGSize, scene: RamadanScene, palette: SkyPalette) {
+        // Less glow against a bright sky, more while everyone is breaking their fast.
+        var glow = palette.lights > 0 ? 0.6 : 0.35
+        if scene == .iftar { glow = 0.75 + 0.15 * sin(time * 1.4) }
+
+        for (index, lantern) in Self.lanterns.enumerated() {
+            let level = lanternLevel(index, in: scene)
+            let length = CGFloat(lantern.length * (0.2 + 0.8 * intro))
+
+            // Drawn straight down from the hook; the rotation does the swaying.
+            var hanging = context
+            hanging.translateBy(x: size.width * CGFloat(lantern.x), y: 0)
+            hanging.rotate(by: .radians(0.07 * sin(time * lantern.speed + lantern.offset)))
+
+            var string = Path()
+            string.move(to: .zero)
+            string.addLine(to: CGPoint(x: 0, y: length))
+            hanging.stroke(string, with: .color(.white.opacity(0.4)), lineWidth: 0.7)
+
+            hanging.translateBy(x: 0, y: length)
+            hanging.scaleBy(x: 1.3, y: 1.3)
+            drawGlow(in: &hanging, at: CGPoint(x: 0, y: 8), radius: 18, color: Color(hex: 0xFFD27A), opacity: glow * level * intro)
+            hanging.fill(lanternShape(inset: 0), with: .color(Color(hex: 0xC98A2E)))
+            hanging.fill(lanternShape(inset: 1.2), with: .color(Color(hex: 0x5E4224)))
+            hanging.fill(lanternShape(inset: 1.2), with: .color(Color(hex: 0xFFE6A6).opacity(level)))
+        }
+    }
+
+    /// A small pointed lantern, 14 points tall, hanging from the origin.
+    private func lanternShape(inset: CGFloat) -> Path {
+        var path = Path()
+        if inset == 0 {
+            path.move(to: CGPoint(x: -3, y: 4))
+            path.addLine(to: .zero)
+            path.addLine(to: CGPoint(x: 3, y: 4))
+            path.closeSubpath()
+        }
+        path.move(to: CGPoint(x: -3 + inset, y: 4 + inset))
+        path.addLine(to: CGPoint(x: 3 - inset, y: 4 + inset))
+        path.addLine(to: CGPoint(x: 4.5 - inset, y: 9))
+        path.addLine(to: CGPoint(x: 2.5 - inset * 0.6, y: 14 - inset))
+        path.addLine(to: CGPoint(x: -2.5 + inset * 0.6, y: 14 - inset))
+        path.addLine(to: CGPoint(x: -4.5 + inset, y: 9))
+        path.closeSubpath()
+        return path
+    }
+
+    /// Small houses on the horizon, left of the mosque.
+    private func drawVillage(in context: inout GraphicsContext, size: CGSize, horizon: CGFloat, scene: RamadanScene, palette: SkyPalette) {
+        let houses: [(x: Double, width: CGFloat, height: CGFloat, windows: Int)] = [
+            (x: 0.40, width: 15, height: 9, windows: 1),
+            (x: 0.452, width: 18, height: 12, windows: 2),
+            (x: 0.51, width: 14, height: 8, windows: 1),
+            (x: 0.56, width: 19, height: 13, windows: 2),
+            (x: 0.62, width: 15, height: 9, windows: 1),
+        ]
+        // The order the windows light up in, so it doesn't sweep from left to right.
+        let order = [3, 0, 5, 2, 6, 1, 4]
+
+        var walls = Path()
+        var windows: [CGRect] = []
+        for house in houses {
+            let center = size.width * CGFloat(house.x)
+            let left = center - house.width / 2
+            let top = horizon + 3 - house.height
+            walls.addRect(CGRect(x: left, y: top, width: house.width, height: house.height + 3))
+            walls.move(to: CGPoint(x: left - 2, y: top))
+            walls.addLine(to: CGPoint(x: center, y: top - 6))
+            walls.addLine(to: CGPoint(x: left + house.width + 2, y: top))
+            walls.closeSubpath()
+            for index in 0..<house.windows {
+                let shift: CGFloat = house.windows == 1 ? 0 : (index == 0 ? -4 : 4)
+                windows.append(CGRect(x: center + shift - 1.5, y: top + 2, width: 3, height: 3.6))
+            }
+        }
+        context.fill(walls, with: .color(palette.ground))
+
+        for (index, window) in windows.enumerated() {
+            let level = windowLevel(order[index], of: windows.count, in: scene, palette: palette)
+            guard level > 0 else { continue }
+            drawGlow(
+                in: &context,
+                at: CGPoint(x: window.midX, y: window.midY),
+                radius: 8,
+                color: Color(hex: 0xFFC765),
+                opacity: 0.5 * level
+            )
+            context.fill(Path(window), with: .color(Color(hex: 0xFFDB8C).opacity(level)))
+        }
+    }
+
+    /// Imsak: a thin line of light along the horizon, the first sign of dawn.
+    private func drawDawnLine(in context: GraphicsContext, size: CGSize, horizon: CGFloat, progress: Double) {
+        let spread = stage(from: 1, lasting: 6)
+        let width = Double(size.width)
+        drawSoftEllipse(
+            in: context,
+            at: CGPoint(x: width * 0.46, y: Double(horizon)),
+            radiusX: width * (0.1 + 0.5 * spread),
+            radiusY: 12 + 8 * progress,
+            color: Color(hex: 0xE6DCFF),
+            opacity: (0.55 + 0.3 * progress) * spread
+        )
+    }
+
+    /// Iftar: little paper lanterns rise from behind the village and fade out near the top.
+    private func drawSkyLanterns(in context: inout GraphicsContext, size: CGSize, horizon: CGFloat) {
+        let lights: [(x: Double, offset: Double, scale: Double)] = [
+            (x: 0.46, offset: 0.12, scale: 1),
+            (x: 0.53, offset: 0.58, scale: 0.8),
+            (x: 0.59, offset: 0.33, scale: 1.1),
+            (x: 0.65, offset: 0.80, scale: 0.85),
+            (x: 0.50, offset: 0.90, scale: 0.7),
+            (x: 0.62, offset: 0.05, scale: 0.75),
+        ]
+        let lowest = Double(horizon) - 4
+        let highest = 28.0
+        for light in lights {
+            let progress = (time / 18 + light.offset).truncatingRemainder(dividingBy: 1)
+            let fade = min(progress / 0.15, (1 - progress) / 0.3, 1) * intro
+            let x = Double(size.width) * light.x + 5 * sin(time * 0.5 + light.offset * 9)
+            let y = lowest - (lowest - highest) * progress
+            let width = 5 * light.scale
+            let height = 6.5 * light.scale
+
+            drawGlow(
+                in: &context,
+                at: CGPoint(x: x, y: y),
+                radius: 11 * light.scale,
+                color: Color(hex: 0xFFB04A),
+                opacity: 0.7 * fade
+            )
+            context.fill(
+                Path(roundedRect: CGRect(x: x - width / 2, y: y - height / 2, width: width, height: height), cornerRadius: 1.6),
+                with: .color(Color(hex: 0xFFE0A0).opacity(fade))
+            )
+        }
     }
 
     // MARK: Prayer scenes

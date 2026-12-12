@@ -54,6 +54,15 @@ struct SkySimulator: View {
                 }
             }
             .controlSize(.small)
+            HStack(spacing: 4) {
+                Text(verbatim: "Ramadan").font(.caption)
+                ramadanButton("Sahur") { $0.first { $0.name == .imsak }?.date.addingTimeInterval(-30 * 60) }
+                ramadanButton("Imsak") { $0.first { $0.name == .imsak }?.date.addingTimeInterval(4 * 60) }
+                ramadanButton("Fasting") { $0.first { $0.name == .dzuhur }?.date.addingTimeInterval(60 * 60) }
+                ramadanButton("Before iftar") { $0.first { $0.name == .maghrib }?.date.addingTimeInterval(-15 * 60) }
+                ramadanButton("Iftar") { $0.first { $0.name == .maghrib }?.date.addingTimeInterval(5 * 60) }
+            }
+            .controlSize(.small)
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.purple.opacity(0.12)))
@@ -117,6 +126,23 @@ struct SkySimulator: View {
             (name: "Isya", date: isya),
         ]
         return times.map { Scene(name: $0.name, date: $0.date.addingTimeInterval(5 * 60)) }
+    }
+
+    /// Jumps to a moment on day 12 of the next Ramadan.
+    private func ramadanButton(_ name: String, at moment: @escaping ([PrayerTime]) -> Date?) -> some View {
+        Button {
+            let settings = store.settings
+            let day = (0..<400).lazy
+                .map { adding(days: $0, to: store.now) }
+                .first { HijriDate.ramadanDay(on: $0, adjustment: settings.hijriAdjustment) == 12 }
+            guard let day else { return }
+            let times = PrayerCalculator.times(for: day, coordinate: settings.coordinate, offsets: settings.offsets)
+            guard let date = moment(times) else { return }
+            store.simulate(date)
+            replay()
+        } label: {
+            Text(verbatim: name)
+        }
     }
 
     private func adding(days: Int, to date: Date) -> Date {

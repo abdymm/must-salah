@@ -62,6 +62,22 @@ struct ContentView: View {
             }
             #endif
 
+            if let fasting = store.fastingStatus {
+                HStack(spacing: 6) {
+                    Image(systemName: "moon.stars.fill").foregroundStyle(.orange)
+                    Text(fasting.title).fontWeight(.medium)
+                    Spacer(minLength: 8)
+                    if let detail = fasting.detail {
+                        Text(detail).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
+                .font(.callout)
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.12)))
+            }
+
             if store.isAdhanPlaying {
                 Button {
                     store.stopAdhan()
@@ -143,7 +159,7 @@ struct ContentView: View {
             }
             Spacer(minLength: 0)
             Label {
-                Text(verbatim: "\(Fmt.gregorian(store.now)) · \(Fmt.hijri(store.now))")
+                Text(verbatim: "\(Fmt.gregorian(store.now)) · \(Fmt.hijri(HijriDate.adjusted(store.now, by: store.settings.hijriAdjustment)))")
             } icon: {
                 Image(systemName: "calendar")
             }
@@ -161,7 +177,8 @@ struct ContentView: View {
             SkyScene(
                 moment: skyMoment,
                 openedAt: openedAt,
-                prayer: store.state?.active.flatMap { PrayerScene(prayer: $0) }
+                prayer: store.state?.active.flatMap { PrayerScene(prayer: $0) },
+                ramadan: store.ramadanScene
             )
         }
         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -179,11 +196,13 @@ struct ContentView: View {
     private var headline: String {
         switch store.state {
         case .idle(let next):
+            let title = store.countdownTitle(for: next)
             let remaining = Fmt.hoursMinutes(next.date.timeIntervalSince(store.now))
-            return String(localized: "\(next.title) in \(remaining)")
+            return String(localized: "\(title) in \(remaining)")
         case .approaching(let next):
+            let title = store.countdownTitle(for: next)
             let remaining = Fmt.minutesSeconds(next.date.timeIntervalSince(store.now))
-            return String(localized: "\(next.title) in \(remaining)")
+            return String(localized: "\(title) in \(remaining)")
         case .active(let current):
             return String(localized: "It's \(current.title) time")
         case nil:

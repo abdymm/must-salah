@@ -10,7 +10,7 @@ enum PrayerName: String, CaseIterable, Codable, Identifiable {
     /// The five obligatory prayers. Imsak and Syuruk are informational only.
     static let prayers: [PrayerName] = [.subuh, .dzuhur, .ashar, .maghrib, .isya]
 
-    /// Times that can have alerts. Imsak is alert-only (no adhan, no menu bar countdown).
+    /// Times that can have alerts. Imsak never plays the adhan, and is only counted down to on fasting days.
     static let alertable: [PrayerName] = [.imsak] + prayers
 
     var isPrayer: Bool { Self.prayers.contains(self) }
@@ -120,7 +120,7 @@ enum MenuBarState: Equatable {
     static let approachWindow: TimeInterval = 10 * 60
     static let activeWindow: TimeInterval = 30 * 60
 
-    /// `prayers` must contain only the five prayers, sorted, spanning today and tomorrow.
+    /// `prayers`: the five prayers (plus Imsak on fasting days), sorted, spanning today and tomorrow.
     static func compute(now: Date, prayers: [PrayerTime]) -> MenuBarState? {
         let next = prayers.first { $0.date > now }
         let current = prayers.last { $0.date <= now }

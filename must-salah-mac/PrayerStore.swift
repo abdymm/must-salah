@@ -35,7 +35,7 @@ final class PrayerStore {
 
     /// Jumps to `seconds` before the next prayer (e.g. 605 → countdown kicks in 5 s later).
     func simulateBeforeNextPrayer(seconds: TimeInterval) {
-        let prayers = (today + tomorrow).filter { $0.name.isPrayer }
+        let prayers = countdownTimes
         guard let next = prayers.first(where: { $0.date > now.addingTimeInterval(seconds) }) ?? prayers.last else { return }
         simulate(next.date.addingTimeInterval(-seconds))
     }
@@ -90,8 +90,8 @@ final class PrayerStore {
 
     private var stateTitle: String {
         switch state {
-        case .idle(let next): "\(next.title) \(Fmt.hoursMinutes(next.date.timeIntervalSince(now)))"
-        case .approaching(let next): "🟠 \(next.title) \(Fmt.minutesSeconds(next.date.timeIntervalSince(now)))"
+        case .idle(let next): "\(countdownTitle(for: next)) \(Fmt.hoursMinutes(next.date.timeIntervalSince(now)))"
+        case .approaching(let next): "🟠 \(countdownTitle(for: next)) \(Fmt.minutesSeconds(next.date.timeIntervalSince(now)))"
         case .active(let current): "🟢 " + activeTitle(current)
         case nil: "Must Salah"
         }
@@ -186,7 +186,7 @@ final class PrayerStore {
             return
         }
         self.now = now
-        state = MenuBarState.compute(now: now, prayers: (today + tomorrow).filter { $0.name.isPrayer })
+        state = MenuBarState.compute(now: now, prayers: countdownTimes)
         playAdhanIfNeeded(now: now)
         scheduleNextTick(after: now)
     }

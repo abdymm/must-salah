@@ -100,6 +100,33 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            section("Ramadan") {
+                Picker("Ramadan mode", selection: $settings.ramadanMode) {
+                    Text("Automatic").tag(RamadanMode.automatic)
+                    Text("On").tag(RamadanMode.on)
+                    Text("Off").tag(RamadanMode.off)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .onChange(of: settings.ramadanMode) { store.recalculate() }
+
+                HStack {
+                    Text("Hijri date")
+                    Spacer()
+                    Text(Fmt.hijri(HijriDate.adjusted(store.now, by: settings.hijriAdjustment)))
+                        .monospacedDigit()
+                        .foregroundStyle(settings.hijriAdjustment == 0 ? Color.secondary : Color.primary)
+                    Stepper("Hijri date", value: $settings.hijriAdjustment, in: -1...1)
+                        .labelsHidden()
+                        .onChange(of: settings.hijriAdjustment) { store.recalculate() }
+                }
+
+                Text("On fasting days, counts down to Imsak and iftar. Change the Hijri date if it differs from your local announcement.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             section("Adhan") {
                 Toggle("Play adhan at prayer time", isOn: $settings.adhanEnabled)
                     .onChange(of: settings.adhanEnabled) { store.rescheduleNotifications() }
