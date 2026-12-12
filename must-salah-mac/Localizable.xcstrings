@@ -1,22 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ · now" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · الآن"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · sekarang"
-          }
-        }
-      }
-    },
     "%@ · %@ ago" : {
       "localizations" : {
         "ar" : {
@@ -29,6 +13,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@ lalu"
+          }
+        }
+      }
+    },
+    "%@ · now" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · الآن"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · sekarang"
           }
         }
       }
@@ -93,6 +93,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ pukul %2$@."
+          }
+        }
+      }
+    },
+    "%@ min" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ د"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mnt"
           }
         }
       }
@@ -178,6 +194,7 @@
       }
     },
     "Adhan" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -481,6 +498,86 @@
         }
       }
     },
+    "Fasting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صيام"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puasa"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عام"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umum"
+          }
+        }
+      }
+    },
+    "Hijri date" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التاريخ الهجري"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanggal Hijriah"
+          }
+        }
+      }
+    },
+    "Hold Esc to close" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط مطولًا على Esc للإغلاق"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahan Esc untuk menutup"
+          }
+        }
+      }
+    },
+    "Iftar" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإفطار"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Puasa"
+          }
+        }
+      }
+    },
     "Imsak" : {
       "localizations" : {
         "ar" : {
@@ -625,6 +722,22 @@
         }
       }
     },
+    "Length" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المدة"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durasi"
+          }
+        }
+      }
+    },
     "Locating…" : {
       "localizations" : {
         "ar" : {
@@ -737,6 +850,70 @@
         }
       }
     },
+    "Off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nonaktif"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktif"
+          }
+        }
+      }
+    },
+    "On fasting days, counts down to Imsak and iftar. Change the Hijri date if it differs from your local announcement." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في أيام الصيام، يعرض العد التنازلي للإمساك والإفطار. غيّر التاريخ الهجري إذا اختلف عن الإعلان المحلي."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pada hari puasa, menghitung mundur ke Imsak dan buka puasa. Ubah tanggal Hijriah jika berbeda dengan pengumuman setempat."
+          }
+        }
+      }
+    },
+    "On fasting days: 45 min before Imsak, then 10 min before and at Imsak." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في أيام الصيام: قبل الإمساك بـ 45 دقيقة، ثم قبله بـ 10 دقائق وعند دخوله."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pada hari puasa: 45 mnt sebelum Imsak, lalu 10 mnt sebelum dan saat Imsak."
+          }
+        }
+      }
+    },
     "Play adhan at prayer time" : {
       "localizations" : {
         "ar" : {
@@ -769,6 +946,22 @@
         }
       }
     },
+    "Preview" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معاينة"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratinjau"
+          }
+        }
+      }
+    },
     "Quit" : {
       "localizations" : {
         "ar" : {
@@ -785,6 +978,70 @@
         }
       }
     },
+    "Ramadan" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمضان"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramadan"
+          }
+        }
+      }
+    },
+    "Ramadan day %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمضان، اليوم %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramadan hari ke-%@"
+          }
+        }
+      }
+    },
+    "Ramadan mode" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع رمضان"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode Ramadan"
+          }
+        }
+      }
+    },
+    "Ramadan starts tomorrow" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ رمضان غدًا"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramadan mulai besok"
+          }
+        }
+      }
+    },
     "Reset" : {
       "localizations" : {
         "ar" : {
@@ -797,6 +1054,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atur ulang"
+          }
+        }
+      }
+    },
+    "Sahur and Imsak reminders" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكير السحور والإمساك"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengingat sahur dan Imsak"
           }
         }
       }
@@ -861,6 +1134,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waktu simulasi · %@"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطي"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewati"
           }
         }
       }
@@ -993,6 +1282,38 @@
         }
       }
     },
+    "Time for sahur" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حان وقت السحور"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktunya sahur"
+          }
+        }
+      }
+    },
+    "Time to break your fast" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حان وقت الإفطار"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktunya berbuka puasa"
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "ar" : {
@@ -1057,370 +1378,66 @@
         }
       }
     },
-    "Ramadan" : {
+    "Khusyuk" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رمضان"
+            "value" : "الخشوع"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ramadan"
+            "value" : "Khusyuk"
           }
         }
       }
     },
-    "Ramadan mode" : {
+    "Khusyuk mode" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "وضع رمضان"
+            "value" : "وضع الخشوع"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode Ramadan"
+            "value" : "Mode Khusyuk"
           }
         }
       }
     },
-    "On" : {
+    "%@ · Khusyuk in %@ s" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تشغيل"
+            "value" : "%1$@ · الخشوع بعد %2$@ ث"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktif"
+            "value" : "%1$@ · Khusyuk dalam %2$@ dtk"
           }
         }
       }
     },
-    "Off" : {
+    "At prayer time, covers every screen with the sky and a verse or hadith. You can skip it 10 seconds before it starts, or hold Esc for 3 seconds to close it." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إيقاف"
+            "value" : "عند دخول وقت الصلاة، يغطي كل الشاشات بمنظر السماء مع آية أو حديث. يمكنك تخطيه قبل بدئه بـ 10 ثوانٍ، أو الضغط مطولًا على Esc لمدة 3 ثوانٍ لإغلاقه."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nonaktif"
-          }
-        }
-      }
-    },
-    "Hijri date" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "التاريخ الهجري"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tanggal Hijriah"
-          }
-        }
-      }
-    },
-    "On fasting days, counts down to Imsak and iftar. Change the Hijri date if it differs from your local announcement." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "في أيام الصيام، يعرض العد التنازلي للإمساك والإفطار. غيّر التاريخ الهجري إذا اختلف عن الإعلان المحلي."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pada hari puasa, menghitung mundur ke Imsak dan buka puasa. Ubah tanggal Hijriah jika berbeda dengan pengumuman setempat."
-          }
-        }
-      }
-    },
-    "Iftar" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإفطار"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buka Puasa"
-          }
-        }
-      }
-    },
-    "Ramadan day %@" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "رمضان، اليوم %@"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ramadan hari ke-%@"
-          }
-        }
-      }
-    },
-    "Ramadan starts tomorrow" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يبدأ رمضان غدًا"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ramadan mulai besok"
-          }
-        }
-      }
-    },
-    "Fasting" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صيام"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puasa"
-          }
-        }
-      }
-    },
-    "Time to break your fast" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حان وقت الإفطار"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waktunya berbuka puasa"
-          }
-        }
-      }
-    },
-    "Sahur and Imsak reminders" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تذكير السحور والإمساك"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengingat sahur dan Imsak"
-          }
-        }
-      }
-    },
-    "On fasting days: 45 min before Imsak, then 10 min before and at Imsak." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "في أيام الصيام: قبل الإمساك بـ 45 دقيقة، ثم قبله بـ 10 دقائق وعند دخوله."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pada hari puasa: 45 mnt sebelum Imsak, lalu 10 mnt sebelum dan saat Imsak."
-          }
-        }
-      }
-    },
-    "Time for sahur" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حان وقت السحور"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waktunya sahur"
-          }
-        }
-      }
-    },
-    "Full-Screen Pause" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "وقفة بملء الشاشة"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeda Layar Penuh"
-          }
-        }
-      }
-    },
-    "Pause the screen at prayer time" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "وقفة على الشاشة عند دخول وقت الصلاة"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeda layar saat waktu salat"
-          }
-        }
-      }
-    },
-    "Preview" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "معاينة"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pratinjau"
-          }
-        }
-      }
-    },
-    "Length" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المدة"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durasi"
-          }
-        }
-      }
-    },
-    "%@ min" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ د"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ mnt"
-          }
-        }
-      }
-    },
-    "Covers every screen with the sky and a verse or hadith. You can skip it 10 seconds before it starts, or hold Esc for 3 seconds to close it." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تغطي كل الشاشات بمنظر السماء مع آية أو حديث. يمكنك تخطيها قبل بدئها بـ 10 ثوانٍ، أو الضغط مطولًا على Esc لمدة 3 ثوانٍ لإغلاقها."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menutupi semua layar dengan langit dan ayat atau hadis. Anda bisa melewatinya 10 detik sebelum dimulai, atau menahan Esc selama 3 detik untuk menutupnya."
-          }
-        }
-      }
-    },
-    "Skip" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تخطي"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lewati"
-          }
-        }
-      }
-    },
-    "%@ pause starts in %@ s" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تبدأ وقفة %1$@ بعد %2$@ ث"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeda %1$@ dimulai dalam %2$@ dtk"
-          }
-        }
-      }
-    },
-    "Hold Esc to close" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط مطولًا على Esc للإغلاق"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahan Esc untuk menutup"
+            "value" : "Saat waktu salat, menutupi semua layar dengan langit dan ayat atau hadis. Anda bisa melewatinya 10 detik sebelum dimulai, atau menahan Esc selama 3 detik untuk menutupnya."
           }
         }
       }

@@ -330,7 +330,7 @@ private struct PauseNoticeView: View {
                 .foregroundStyle(.orange)
             TimelineView(.periodic(from: startsAt.addingTimeInterval(-PauseController.noticeLead), by: 1)) { timeline in
                 let seconds = String(max(0, Int(startsAt.timeIntervalSince(timeline.date).rounded())))
-                Text("\(prayer.title) pause starts in \(seconds) s")
+                Text("\(prayer.title) · Khusyuk in \(seconds) s")
                     .monospacedDigit()
                     .lineLimit(1)
             }
